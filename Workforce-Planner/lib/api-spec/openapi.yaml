@@ -1,0 +1,483 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: Nursery Workforce Optimizer API
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: workers
+    description: Worker management
+  - name: tasks
+    description: Task management
+  - name: requirements
+    description: Daily task requirements
+  - name: schedules
+    description: Schedule generation and management
+
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /workers:
+    get:
+      operationId: listWorkers
+      tags: [workers]
+      summary: List all workers
+      responses:
+        "200":
+          description: Workers list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Worker"
+    post:
+      operationId: createWorker
+      tags: [workers]
+      summary: Create a worker
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateWorkerBody"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Worker"
+
+  /workers/{id}:
+    put:
+      operationId: updateWorker
+      tags: [workers]
+      summary: Update a worker
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateWorkerBody"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Worker"
+    delete:
+      operationId: deleteWorker
+      tags: [workers]
+      summary: Delete a worker
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /tasks:
+    get:
+      operationId: listTasks
+      tags: [tasks]
+      summary: List all tasks
+      responses:
+        "200":
+          description: Tasks list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Task"
+    post:
+      operationId: createTask
+      tags: [tasks]
+      summary: Create a task
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTaskBody"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+
+  /tasks/{id}:
+    put:
+      operationId: updateTask
+      tags: [tasks]
+      summary: Update a task
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTaskBody"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+    delete:
+      operationId: deleteTask
+      tags: [tasks]
+      summary: Delete a task
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /requirements:
+    get:
+      operationId: listRequirements
+      tags: [requirements]
+      summary: List all requirements
+      responses:
+        "200":
+          description: Requirements list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Requirement"
+    post:
+      operationId: upsertRequirement
+      tags: [requirements]
+      summary: Create or update a daily task requirement
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpsertRequirementBody"
+      responses:
+        "200":
+          description: Created or updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Requirement"
+
+  /schedules/generate:
+    post:
+      operationId: generateSchedule
+      tags: [schedules]
+      summary: Generate optimal schedule for the week
+      responses:
+        "200":
+          description: Generated schedule
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScheduleResult"
+
+  /schedules:
+    get:
+      operationId: getSchedule
+      tags: [schedules]
+      summary: Get current saved schedule
+      responses:
+        "200":
+          description: Schedule
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScheduleResult"
+    post:
+      operationId: saveSchedule
+      tags: [schedules]
+      summary: Save a schedule (after manual edits)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SaveScheduleBody"
+      responses:
+        "200":
+          description: Saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScheduleResult"
+
+  /schedules/export:
+    get:
+      operationId: exportSchedule
+      tags: [schedules]
+      summary: Export schedule as WhatsApp-ready text
+      responses:
+        "200":
+          description: Text summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExportResult"
+
+  /stats:
+    get:
+      operationId: getStats
+      tags: [schedules]
+      summary: Get workforce stats overview
+      responses:
+        "200":
+          description: Stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StatsResult"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    Worker:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        maxHoursPerWeek:
+          type: integer
+        assignedHours:
+          type: integer
+        color:
+          type: string
+      required:
+        - id
+        - name
+        - maxHoursPerWeek
+        - assignedHours
+        - color
+
+    CreateWorkerBody:
+      type: object
+      properties:
+        name:
+          type: string
+        maxHoursPerWeek:
+          type: integer
+        color:
+          type: string
+      required:
+        - name
+        - maxHoursPerWeek
+
+    Task:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        color:
+          type: string
+        hoursPerShift:
+          type: number
+      required:
+        - id
+        - name
+        - color
+        - hoursPerShift
+
+    CreateTaskBody:
+      type: object
+      properties:
+        name:
+          type: string
+        color:
+          type: string
+        hoursPerShift:
+          type: number
+      required:
+        - name
+        - hoursPerShift
+
+    Requirement:
+      type: object
+      properties:
+        id:
+          type: integer
+        taskId:
+          type: integer
+        dayOfWeek:
+          type: integer
+          description: "0=Monday, 1=Tuesday, ..., 5=Saturday, 6=Sunday"
+        workersNeeded:
+          type: integer
+      required:
+        - id
+        - taskId
+        - dayOfWeek
+        - workersNeeded
+
+    UpsertRequirementBody:
+      type: object
+      properties:
+        taskId:
+          type: integer
+        dayOfWeek:
+          type: integer
+        workersNeeded:
+          type: integer
+      required:
+        - taskId
+        - dayOfWeek
+        - workersNeeded
+
+    ScheduleEntry:
+      type: object
+      properties:
+        workerId:
+          type: integer
+        workerName:
+          type: string
+        taskId:
+          type: integer
+        taskName:
+          type: string
+        dayOfWeek:
+          type: integer
+      required:
+        - workerId
+        - workerName
+        - taskId
+        - taskName
+        - dayOfWeek
+
+    ScheduleResult:
+      type: object
+      properties:
+        entries:
+          type: array
+          items:
+            $ref: "#/components/schemas/ScheduleEntry"
+        workerHours:
+          type: array
+          items:
+            $ref: "#/components/schemas/WorkerHoursSummary"
+        warnings:
+          type: array
+          items:
+            type: string
+        generatedAt:
+          type: string
+      required:
+        - entries
+        - workerHours
+        - warnings
+
+    WorkerHoursSummary:
+      type: object
+      properties:
+        workerId:
+          type: integer
+        workerName:
+          type: string
+        assignedHours:
+          type: number
+        maxHours:
+          type: integer
+        percentage:
+          type: number
+      required:
+        - workerId
+        - workerName
+        - assignedHours
+        - maxHours
+        - percentage
+
+    SaveScheduleBody:
+      type: object
+      properties:
+        entries:
+          type: array
+          items:
+            $ref: "#/components/schemas/ScheduleEntry"
+      required:
+        - entries
+
+    ExportResult:
+      type: object
+      properties:
+        text:
+          type: string
+        weekLabel:
+          type: string
+      required:
+        - text
+        - weekLabel
+
+    StatsResult:
+      type: object
+      properties:
+        totalWorkers:
+          type: integer
+        totalTasks:
+          type: integer
+        totalShiftsPlanned:
+          type: integer
+        coverageRate:
+          type: number
+        workerUtilization:
+          type: number
+      required:
+        - totalWorkers
+        - totalTasks
+        - totalShiftsPlanned
+        - coverageRate
+        - workerUtilization

@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Nursery Workforce Optimizer"
+version = "1.0.0"
+id = "artifacts/nursery-optimizer"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 24836
+
+[services.development]
+run = "pnpm --filter @workspace/nursery-optimizer run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/nursery-optimizer", "run", "build" ]
+publicDir = "artifacts/nursery-optimizer/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "24836"
+BASE_PATH = "/"
